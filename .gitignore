@@ -1,0 +1,14 @@
+# what build.sh makes
+/dist/
+
+# what a build in this directory leaves behind
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+
+.DS_Store
