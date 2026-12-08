@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How xhee2kvm works</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1f2328">xhee2kvm: KVM on the XRING O1's hypervisor</text>
+
+  <!-- EL0 -->
+  <rect x="16" y="56" width="928" height="100" rx="10" fill="#eef4ff" stroke="#c6d6f5"/>
+  <text x="32" y="78" font-size="13" fill="#4b5d80">EL0 · Android user space</text>
+  <rect x="180" y="88" width="400" height="56" rx="8" fill="#ffffff" stroke="#7d93bf"/>
+  <text x="380" y="112" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">DroidVM → crosvm</text>
+  <text x="380" y="132" font-size="12" text-anchor="middle" fill="#57606a">unmodified, --hypervisor kvm</text>
+
+  <line x1="300" y1="146" x2="300" y2="236" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="290" y="181" font-size="12" text-anchor="end" fill="#1f2328">ioctl on /dev/kvm</text>
+  <text x="290" y="197" font-size="11" text-anchor="end" fill="#57606a">VM, memory, vCPUs, KVM_RUN</text>
+  <line x1="460" y1="236" x2="460" y2="146" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="470" y="181" font-size="12" fill="#1f2328">KVM exits</text>
+  <text x="470" y="197" font-size="11" fill="#57606a">MMIO for crosvm's devices, PSCI events</text>
+
+  <!-- EL1 -->
+  <rect x="16" y="206" width="708" height="190" rx="10" fill="#f4f1ff" stroke="#d6cff2"/>
+  <text x="32" y="228" font-size="13" fill="#5b5390">EL1 · Android kernel</text>
+  <rect x="60" y="240" width="640" height="142" rx="8" fill="#ffffff" stroke="#8a7fc0"/>
+  <text x="80" y="264" font-size="15" font-weight="600" fill="#1f2328">xhee2kvm.ko</text>
+  <text x="190" y="264" font-size="12" fill="#57606a">KVM's interface, made of XHEE's VM calls</text>
+  <g text-anchor="middle">
+    <rect x="70" y="278" width="146" height="90" rx="6" fill="#f8f7fd" stroke="#cfc8ee"/>
+    <text x="143" y="302" font-size="13" font-weight="600" fill="#1f2328">VMs and vCPUs</text>
+    <text x="143" y="322" font-size="12" fill="#57606a">KVM's ioctls, KVM_RUN</text>
+    <text x="143" y="346" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6e7781">main.c vcpu.c</text>
+    <rect x="228" y="278" width="146" height="90" rx="6" fill="#f8f7fd" stroke="#cfc8ee"/>
+    <text x="301" y="302" font-size="13" font-weight="600" fill="#1f2328">guest memory</text>
+    <text x="301" y="322" font-size="12" fill="#57606a">pinned, given to XHEE</text>
+    <text x="301" y="346" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6e7781">mem.c boot.c</text>
+    <rect x="386" y="278" width="146" height="90" rx="6" fill="#f8f7fd" stroke="#cfc8ee"/>
+    <text x="459" y="302" font-size="13" font-weight="600" fill="#1f2328">interrupts, time</text>
+    <text x="459" y="322" font-size="12" fill="#57606a">vGIC, timer, tick</text>
+    <text x="459" y="346" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6e7781">irq.c sgic.c timer.c</text>
+    <rect x="544" y="278" width="146" height="90" rx="6" fill="#f8f7fd" stroke="#cfc8ee"/>
+    <text x="617" y="302" font-size="13" font-weight="600" fill="#1f2328">what XHEE leaves</text>
+    <text x="617" y="322" font-size="12" fill="#57606a">idle, PMU, boot stub</text>
+    <text x="617" y="346" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6e7781">idle.c pmu.c stub.S</text>
+  </g>
+
+  <line x1="300" y1="384" x2="300" y2="468" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="290" y="411" font-size="12" text-anchor="end" fill="#1f2328">HVC 0xC6000014–0xC6000022</text>
+  <text x="290" y="427" font-size="11" text-anchor="end" fill="#57606a">create VM, map memory, run vCPU, interrupt</text>
+  <line x1="460" y1="468" x2="460" y2="384" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="470" y="411" font-size="12" fill="#1f2328">why the vCPU stopped</text>
+  <text x="470" y="427" font-size="11" fill="#57606a">MMIO, PSCI, an interrupt, the tick</text>
+
+  <!-- EL2 -->
+  <rect x="16" y="436" width="708" height="100" rx="10" fill="#fff5e6" stroke="#f0d6a8"/>
+  <text x="32" y="458" font-size="13" fill="#8a6420">EL2 · XHEE, the vendor's hypervisor</text>
+  <rect x="180" y="470" width="400" height="56" rx="8" fill="#ffffff" stroke="#d1a35a"/>
+  <text x="380" y="493" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">XHEE's own VM implementation</text>
+  <text x="380" y="513" font-size="12" text-anchor="middle" fill="#57606a">stage 2 · GICv3 · PSCI · vCPU switch</text>
+
+  <!-- guest -->
+  <rect x="740" y="206" width="204" height="330" rx="10" fill="#ecf9ee" stroke="#a9d8b2"/>
+  <text x="842" y="236" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Guest VM</text>
+  <text x="842" y="260" font-size="12" text-anchor="middle" fill="#57606a">Linux · UEFI · Windows</text>
+  <text x="842" y="278" font-size="12" text-anchor="middle" fill="#57606a">at EL1 and EL0</text>
+  <text x="842" y="318" font-size="12" text-anchor="middle" fill="#57606a">its devices (virtio)</text>
+  <text x="842" y="336" font-size="12" text-anchor="middle" fill="#57606a">are crosvm's</text>
+  <line x1="582" y1="488" x2="738" y2="488" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="660" y="481" font-size="12" text-anchor="middle" fill="#1f2328">run</text>
+  <line x1="738" y1="508" x2="582" y2="508" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="660" y="524" font-size="12" text-anchor="middle" fill="#1f2328">exit</text>
+
+  <text x="24" y="566" font-size="12" fill="#57606a">On the O1, EL2 belongs to XHEE and Android has no KVM. xhee2kvm answers KVM's ioctls with XHEE's own VM calls, so crosvm</text>
+  <text x="24" y="584" font-size="12" fill="#57606a">runs as on any KVM host; what XHEE leaves to its caller (idle, the PMU, a boot stub, part of the GIC) the module does itself.</text>
+</svg>
